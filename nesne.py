@@ -1,14 +1,17 @@
-import cv2   
+import cv2
 import numpy as np
 
 cap = cv2.VideoCapture(0)
 if not cap.isOpened():
     raise SystemExit("Kamera açılamadı")
+
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-alt1, ust1 = np.array([0, 130, 60]),   np.array([8, 255, 255])
-alt2, ust2 = np.array([172, 130, 60]), np.array([180, 255, 255])
+alt1, ust1 = np.array([0, 100, 30]),   np.array([8, 255, 255])
+alt2, ust2 = np.array([172, 100, 30]), np.array([180, 255, 255])
+
 kernel = np.ones((7, 7), np.uint8)
+clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
 
 while True:
     ok, frame = cap.read()
@@ -18,8 +21,10 @@ while True:
     frame = cv2.flip(frame, 1)
     blur = cv2.GaussianBlur(frame, (11, 11), 0)
     hsv = cv2.cvtColor(blur, cv2.COLOR_BGR2HSV)
+    hsv[:, :, 2] = clahe.apply(hsv[:, :, 2])
 
     maske = cv2.inRange(hsv, alt1, ust1) | cv2.inRange(hsv, alt2, ust2)
+
     maske = cv2.morphologyEx(maske, cv2.MORPH_CLOSE, kernel)
     maske = cv2.erode(maske, kernel, iterations=1)
     maske = cv2.dilate(maske, kernel, iterations=2)
