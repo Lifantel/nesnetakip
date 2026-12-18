@@ -7,8 +7,8 @@ if not cap.isOpened():
 
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
-alt1, ust1 = np.array([0, 110, 30]),   np.array([8, 255, 255])
-alt2, ust2 = np.array([170, 110, 30]), np.array([180, 255, 255])
+alt1, ust1 = np.array([0, 150, 50]),   np.array([7, 255, 255])
+alt2, ust2 = np.array([173, 150, 30]), np.array([180, 255, 255])
 
 kernel = np.ones((7, 7), np.uint8)
 clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
