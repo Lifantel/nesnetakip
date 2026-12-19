@@ -71,6 +71,18 @@ Tespit orani: ...
 | **Ort. tahmin hatası** | Tahmin edilen ve gerçek konum arasındaki ortalama mesafe (piksel) |
 | **Tespit oranı** | Takip başladıktan sonraki karelerin kaçında nesnenin gerçekten görüldüğü. Nesne gizlendiği karelerde düşer |
 
+## Performans
+
+640x480 çözünürlükte, kamera okuma ve pencere gösterimi hariç, kare başına işleme süresi ölçülmüştür (tespit, Kalman takibi, çizim ve metrik hesabı dahil):
+
+| Ölçüm | Süre |
+|-------|------|
+| Ortalama | ~2,5 ms |
+| En yavaş %1'lik dilim | ~3,7 ms |
+| En yavaş kare | ~4,2 ms |
+
+Bir kare için 30 FPS'te ayrılan süre yaklaşık 33,3 ms'dir (1/30 saniye). Yazılımın işleme süresi bunun çok altında kaldığı için ekranda görülen FPS, işlemeden değil büyük ölçüde kameranın kare hızından ve pencere gösterme süresinden belirlenir. Ölçüm tek çekirdekli bir ortamda yapılmıştır; kendi bilgisayarında gerçek FPS değeri sol alttaki göstergeden izlenebilir.
+
 ## Ayarlama
 
 Tüm ayarlar `ayarlar.py` içindedir:
