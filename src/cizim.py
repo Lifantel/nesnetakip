@@ -18,6 +18,15 @@ def tahmin_ciz(frame, px, py, yaricap, hiz, iz):
                 (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, A.KIRMIZI, 2)
 
 
+def mesafe_ciz(frame, mesafe_cm, kalibreli, merkez=None):
+    etiket = "kalibre" if kalibreli else "kaba tahmin, 'k' ile kalibre edin"
+    cv2.putText(frame, f"Mesafe: {mesafe_cm:.1f} cm ({etiket})", (10, 60),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, A.SARI, 2)
+    if merkez is not None:
+        cv2.putText(frame, f"{mesafe_cm:.0f} cm", (merkez[0] + 10, merkez[1] - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, A.SARI, 2)
+
+
 def bilgi_ciz(frame, satirlar):
     h = frame.shape[0]
     y = h - 10 - 22 * (len(satirlar) - 1)

@@ -3,7 +3,8 @@ import ayarlar as A
 from tespit import KirmiziTespit
 from takip import KalmanTakip
 from metrik import Metrikler
-from cizim import takip_ciz, tahmin_ciz, bilgi_ciz
+from mesafe import MesafeTahmin
+from cizim import takip_ciz, tahmin_ciz, mesafe_ciz, bilgi_ciz
 
 
 def main():
@@ -16,6 +17,8 @@ def main():
     tespit = KirmiziTespit()
     takip = KalmanTakip()
     metrik = Metrikler()
+    mesafe = None
+    son_yaricap = None
 
     while True:
         ok, frame = cap.read()
@@ -26,6 +29,9 @@ def main():
         frame = cv2.flip(frame, 1)
         h, w = frame.shape[:2]
 
+        if mesafe is None:
+            mesafe = MesafeTahmin(w)
+
         maske, sonuc = tespit.bul(frame)
 
         if sonuc:
@@ -34,7 +40,12 @@ def main():
             if hata is not None:
                 metrik.tahmin_sonucu(hata, yaricap)
             takip_ciz(frame, x, y, yaricap, merkez)
+
+            son_yaricap = yaricap
+            d = mesafe.guncelle(yaricap)
+            mesafe_ciz(frame, d, mesafe.kalibreli, merkez)
         else:
+            mesafe.kayip()
             tahmin = takip.tahmin_et(w, h)
             if tahmin:
                 px, py, hiz = tahmin
@@ -48,8 +59,13 @@ def main():
         cv2.imshow("Takip", frame)
         cv2.imshow("Maske", maske)
 
-        if cv2.waitKey(1) & 0xFF == ord('q'):
+        tus = cv2.waitKey(1) & 0xFF
+        if tus == ord('q'):
             break
+        if tus == ord('k') and sonuc:
+            if mesafe.kalibre_et(son_yaricap, A.KALIBRASYON_MESAFE_CM):
+                print(f"Kalibrasyon yapıldı: odak = {mesafe.odak:.1f} px "
+                      f"({A.KALIBRASYON_MESAFE_CM:.0f} cm)")
 
     cap.release()
     cv2.destroyAllWindows()
